@@ -1,7 +1,8 @@
 # IdCardOcr
 
 Pure C# OCR for **Chinese resident ID card** (居民身份证) photos and scans. It reads the text lines and parses
-the fields on both sides. It is CPU only, has **no native dependencies** and runs anywhere .NET 10 runs.
+the fields on both sides. It is CPU only, has **no native dependencies** and runs on .NET 8 and later
+(`IdCardOcr.Imaging` needs .NET 10).
 
 It is a minimal extraction of [SimdPaddleOCR](https://github.com/sdcb/SimdPaddleOCR): PP-OCRv6 models running on
 the hand-vectorized managed SimdOnnx engine. See [`UPSTREAM.md`](UPSTREAM.md) for what was kept and removed.
@@ -13,7 +14,7 @@ the hand-vectorized managed SimdOnnx engine. See [`UPSTREAM.md`](UPSTREAM.md) fo
 | `IdCardOcr` | Core: engine, pipeline, `IdCardReader`, field parser, 1 MB text-line orientation model. No dependencies. |
 | `IdCardOcr.Models.Tiny` | PP-OCRv6 tiny det + rec (≈6.3 MB). Fast; fine for clean scans and good photos. |
 | `IdCardOcr.Models.Small` | PP-OCRv6 small det + rec (≈31 MB). More robust on blur, glare, low light and rare characters. |
-| `IdCardOcr.Imaging` | Optional: decode JPEG/PNG/WebP/... (with EXIF rotation) via Sdcb.SimdCodecs (pure managed, MIT). |
+| `IdCardOcr.Imaging` | Optional: decode JPEG/PNG/WebP/... (with EXIF rotation) via Sdcb.SimdCodecs (pure managed, MIT). .NET 10 only. |
 
 ## Usage
 
