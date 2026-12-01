@@ -67,6 +67,21 @@ Measured on an AVX2 laptop CPU (WSL2), with 1568×1003 synthetic card images and
 | model load | ≈0.2 s | ≈0.15–0.3 s |
 | front side | ≈70–80 ms | ≈115–130 ms |
 
+### macOS ARM64 benchmark
+
+Apple M4 Max (16 cores), macOS 26.6.2, native ARM64 Release builds. The CLI used the default OCR settings (960 px detection limit, automatic rotation and field parsing) and `tests/data/generated/front_scan.png` (1568×1003 px). JIT used .NET 10.0.12 (SDK 10.0.401), and NativeAOT used .NET 10.0.15 (SDK 10.0.404).
+
+Model load is the median `IdCardReader` constructor time across 10 separate CLI processes per model. For OCR, a separate process reused one reader for 10 warm-up calls and 50 measured calls. `IdCardOcrResult.Elapsed` measures from decoded pixel input through field parsing.
+
+| Mode | Operation | tiny | small |
+|---|---|---:|---:|
+| JIT | Model load, median | 118 ms | 123.5 ms |
+| JIT | Front-side OCR, median | 25.5 ms | 59 ms |
+| JIT | Front-side OCR, P95 | 33 ms | 82 ms |
+| NativeAOT | Model load, median | 3 ms | 8 ms |
+| NativeAOT | Front-side OCR, median | 24 ms | 59 ms |
+| NativeAOT | Front-side OCR, P95 | 27 ms | 68 ms |
+
 ## Tests
 
 ```
