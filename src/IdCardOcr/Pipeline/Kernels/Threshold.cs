@@ -46,11 +46,11 @@ internal static class Threshold
                         Vector512<float> value = Avx512F.LoadVector512(predictionPtr + i);
                         finiteAccumulator = Avx512F.Or(
                             finiteAccumulator.AsInt32(),
-                            Avx512F.Compare(
+                            Avx512Compat.Compare(
                                 Avx512F.And(value.AsInt32(), vAbsMask.AsInt32()).AsSingle(),
                                 vInfinity,
                                 FloatComparisonMode.UnorderedNotLessThanNonSignaling).AsInt32()).AsSingle();
-                        int mask = Avx512F.MoveMask(Avx512F.Compare(value, vThreshold,
+                        int mask = Avx512F.MoveMask(Avx512Compat.Compare(value, vThreshold,
                             FloatComparisonMode.OrderedGreaterThanNonSignaling));
                         *(ulong*)(bitmapPtr + i) = expandPtr[mask & 0xFF];
                         *(ulong*)(bitmapPtr + i + 8) = expandPtr[(mask >> 8) & 0xFF];

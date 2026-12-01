@@ -144,7 +144,7 @@ internal static partial class MatMul
                     for (int w = 1; w < workers; w++)
                     {
                         Vector512<float> v = allMaxima[w * totalRows + row];
-                        Vector512<float> replace = Avx512F.Compare(v, m,
+                        Vector512<float> replace = Avx512Compat.Compare(v, m,
                             FloatComparisonMode.OrderedGreaterThanNonSignaling);
                         // every worker owns >= 1 tile, so every lane maximum is finite here
                         Vector512<float> merged = Avx512F.Max(m, v);
@@ -429,7 +429,7 @@ internal static partial class MatMul
         Span<Vector512<float>> maxima, Span<Vector512<float>> indices, Span<Vector512<float>> sums)
     {
         Vector512<float> previous = maxima[row];
-        Vector512<float> replace = Avx512F.Compare(values, previous,
+        Vector512<float> replace = Avx512Compat.Compare(values, previous,
             FloatComparisonMode.OrderedGreaterThanNonSignaling);
         // online softmax denominator, see UpdateArgMax: e = exp(-|values - previous|)
         Vector512<float> e = Exp512(Vector512.BitwiseOr(Avx512F.Subtract(values, previous), Vector512.Create(-0f)));

@@ -1,6 +1,6 @@
 #if !NET9_0_OR_GREATER
 // .NET 8 shims for SIMD APIs added in .NET 9. They are C# 14 static extension members, so the
-// call sites (Vector256.FusedMultiplyAdd, Avx512F.Compare, Avx512F.MoveMask) compile unchanged on
+// call sites (Vector256.FusedMultiplyAdd, Avx512F.MoveMask) compile unchanged on
 // both targets; on net9+ the real APIs are used and this file is compiled out.
 // Declared in the global namespace so the upstream namespaces (Sdcb.SimdOnnx.*, Sdcb.SimdPaddleOCR.*) see it.
 using System.Runtime.CompilerServices;
@@ -41,32 +41,6 @@ internal static class Net8Compat
 
     extension(Avx512F)
     {
-        /// <summary>vcmpps with an explicit predicate; .NET 8 only exposes the named Compare* forms.</summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector512<float> Compare(Vector512<float> left, Vector512<float> right, FloatComparisonMode mode) => mode switch
-        {
-            FloatComparisonMode.OrderedEqualNonSignaling => Avx512F.CompareEqual(left, right),
-            FloatComparisonMode.OrderedGreaterThanNonSignaling => Avx512F.CompareGreaterThan(left, right),
-            FloatComparisonMode.OrderedLessThanNonSignaling => Avx512F.CompareLessThan(left, right),
-            FloatComparisonMode.OrderedLessThanOrEqualNonSignaling => Avx512F.CompareLessThanOrEqual(left, right),
-            FloatComparisonMode.UnorderedNonSignaling => Avx512F.CompareUnordered(left, right),
-            FloatComparisonMode.UnorderedNotLessThanNonSignaling => Avx512F.CompareNotLessThan(left, right),
-            _ => throw new NotSupportedException($"FloatComparisonMode {mode} has no .NET 8 shim."),
-        };
-
-        /// <summary>vcmppd with an explicit predicate; .NET 8 only exposes the named Compare* forms.</summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector512<double> Compare(Vector512<double> left, Vector512<double> right, FloatComparisonMode mode) => mode switch
-        {
-            FloatComparisonMode.OrderedEqualNonSignaling => Avx512F.CompareEqual(left, right),
-            FloatComparisonMode.OrderedGreaterThanNonSignaling => Avx512F.CompareGreaterThan(left, right),
-            FloatComparisonMode.OrderedLessThanNonSignaling => Avx512F.CompareLessThan(left, right),
-            FloatComparisonMode.OrderedLessThanOrEqualNonSignaling => Avx512F.CompareLessThanOrEqual(left, right),
-            FloatComparisonMode.UnorderedNonSignaling => Avx512F.CompareUnordered(left, right),
-            FloatComparisonMode.UnorderedNotLessThanNonSignaling => Avx512F.CompareNotLessThan(left, right),
-            _ => throw new NotSupportedException($"FloatComparisonMode {mode} has no .NET 8 shim."),
-        };
-
         /// <summary>Sign-bit mask of the 16 lanes.</summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int MoveMask(Vector512<float> value) => (int)value.ExtractMostSignificantBits();
