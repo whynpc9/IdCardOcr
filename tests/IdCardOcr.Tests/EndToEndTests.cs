@@ -28,7 +28,7 @@ public class EndToEndTests(ReaderFixture fx) : IClassFixture<ReaderFixture>
     [Theory, MemberData(nameof(FrontCases))]
     public void Front_fields(string model, string file)
     {
-        IdCardOcrResult r = fx.Get(model).ReadFile(Data(file));
+        IdCardOcrResult r = ReadFile(fx.Get(model), Data(file));
         Assert.Equal(IdCardSide.Front, r.Side);
         IdCardFront f = Assert.IsType<IdCardFront>(r.Front);
         Assert.Equal("张三丰", f.Name);
@@ -43,7 +43,7 @@ public class EndToEndTests(ReaderFixture fx) : IClassFixture<ReaderFixture>
     [Theory, InlineData("tiny"), InlineData("small")]
     public void Back_fields(string model)
     {
-        IdCardOcrResult r = fx.Get(model).ReadFile(Data("back_scan.png"));
+        IdCardOcrResult r = ReadFile(fx.Get(model), Data("back_scan.png"));
         Assert.Equal(IdCardSide.Back, r.Side);
         IdCardBack b = Assert.IsType<IdCardBack>(r.Back);
         Assert.Equal("北京市公安局东城分局", b.IssuingAuthority);
@@ -90,7 +90,7 @@ public class EndToEndTests(ReaderFixture fx) : IClassFixture<ReaderFixture>
     public void AutoRotate_off_reads_a_single_pass()
     {
         using var reader = new IdCardReader(TinyModel.Default, new IdCardReaderOptions { AutoRotate = false });
-        IdCardOcrResult r = reader.ReadFile(Data("front_scan.png"));
+        IdCardOcrResult r = ReadFile(reader, Data("front_scan.png"));
         Assert.Equal(0, r.Rotation);
         Assert.Equal(1, r.OcrPasses);
         Assert.Equal("张三丰", r.Front?.Name);
@@ -135,9 +135,9 @@ public class EndToEndTests(ReaderFixture fx) : IClassFixture<ReaderFixture>
     [Fact]
     public void Concurrent_reads_are_consistent()
     {
-        string expected = fx.Tiny.ReadFile(Data("front_scan.png")).Text;
+        string expected = ReadFile(fx.Tiny, Data("front_scan.png")).Text;
         string[] results = new string[8];
-        Parallel.For(0, results.Length, i => results[i] = fx.Tiny.ReadFile(Data("front_scan.png")).Text);
+        Parallel.For(0, results.Length, i => results[i] = ReadFile(fx.Tiny, Data("front_scan.png")).Text);
         Assert.All(results, t => Assert.Equal(expected, t));
     }
 
@@ -151,6 +151,10 @@ public class EndToEndTests(ReaderFixture fx) : IClassFixture<ReaderFixture>
         Assert.Equal(IdCardSide.Unknown, r.Side);
     }
 
+#if NET10_0_OR_GREATER
+    // net10: the real file path through IdCardOcr.Imaging (Sdcb.SimdCodecs ships net10.0 only).
+    private static IdCardOcrResult ReadFile(IdCardReader reader, string path) => reader.ReadFile(path);
+
     private static (byte[] px, int w, int h) Decode(string path)
     {
         using var img = Sdcb.SimdCodecs.ImageCodecs.Decode(File.ReadAllBytes(path), Sdcb.SimdCodecs.Abstractions.PixelFormat.Bgr24);
@@ -159,4 +163,14 @@ public class EndToEndTests(ReaderFixture fx) : IClassFixture<ReaderFixture>
             img.Pixels.Slice(y * img.Stride, img.Width * 3).CopyTo(px.AsSpan(y * img.Width * 3));
         return (px, img.Width, img.Height);
     }
+#else
+    // net8: no Imaging package; decode the test PNGs with the minimal test-side reader.
+    private static IdCardOcrResult ReadFile(IdCardReader reader, string path)
+    {
+        var (px, w, h) = Decode(path);
+        return reader.Read(px, w, h);
+    }
+
+    private static (byte[] px, int w, int h) Decode(string path) => TestPng.DecodeBgr24(path);
+#endif
 }

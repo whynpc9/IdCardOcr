@@ -28,8 +28,8 @@ internal static class ArgMax
                 {
                     Vector512<float> value = Avx512F.LoadVector512(rowPtr + i);
                     Vector512<float> invalid = Avx512F.Or(
-                        Avx512F.Compare(value, value, FloatComparisonMode.UnorderedNonSignaling).AsInt32(),
-                        Avx512F.Compare(
+                        Avx512Compat.Compare(value, value, FloatComparisonMode.UnorderedNonSignaling).AsInt32(),
+                        Avx512Compat.Compare(
                             Avx512F.And(value.AsInt32(), absMask.AsInt32()).AsSingle(),
                             finiteMax,
                             FloatComparisonMode.OrderedGreaterThanNonSignaling).AsInt32()).AsSingle();
@@ -51,7 +51,7 @@ internal static class ArgMax
                 i = 1;
                 for (; i <= row.Length - 16; i += 16)
                 {
-                    int mask = Avx512F.MoveMask(Avx512F.Compare(Avx512F.LoadVector512(rowPtr + i), maximumVector,
+                    int mask = Avx512F.MoveMask(Avx512Compat.Compare(Avx512F.LoadVector512(rowPtr + i), maximumVector,
                         FloatComparisonMode.OrderedEqualNonSignaling));
                     if (mask != 0)
                     {

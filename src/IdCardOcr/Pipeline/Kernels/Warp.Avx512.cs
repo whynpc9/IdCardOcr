@@ -35,11 +35,11 @@ internal static partial class Warp
             Vector512<double> sy = Avx512F.Divide(Avx512F.Add(Avx512F.Add(Avx512F.Multiply(vD, u), ev), vF), denominator);
             Vector512<double> ok = Avx512F.And(
                 Avx512F.And(
-                    Avx512F.Compare(absDenominator, vEps, FloatComparisonMode.OrderedGreaterThanNonSignaling).AsInt64(),
-                    Avx512F.Compare(absDenominator, vInf, FloatComparisonMode.OrderedLessThanNonSignaling).AsInt64()),
+                    Avx512Compat.Compare(absDenominator, vEps, FloatComparisonMode.OrderedGreaterThanNonSignaling).AsInt64(),
+                    Avx512Compat.Compare(absDenominator, vInf, FloatComparisonMode.OrderedLessThanNonSignaling).AsInt64()),
                 Avx512F.And(
-                    Avx512F.Compare(Avx512F.And(sx.AsInt64(), vAbsMask.AsInt64()).AsDouble(), vInf, FloatComparisonMode.OrderedLessThanNonSignaling).AsInt64(),
-                    Avx512F.Compare(Avx512F.And(sy.AsInt64(), vAbsMask.AsInt64()).AsDouble(), vInf, FloatComparisonMode.OrderedLessThanNonSignaling).AsInt64())).AsDouble();
+                    Avx512Compat.Compare(Avx512F.And(sx.AsInt64(), vAbsMask.AsInt64()).AsDouble(), vInf, FloatComparisonMode.OrderedLessThanNonSignaling).AsInt64(),
+                    Avx512Compat.Compare(Avx512F.And(sy.AsInt64(), vAbsMask.AsInt64()).AsDouble(), vInf, FloatComparisonMode.OrderedLessThanNonSignaling).AsInt64())).AsDouble();
             int okMask = Avx512DQ.IsSupported
                 ? Avx512DQ.MoveMask(ok)
                 : (int)Vector512.ExtractMostSignificantBits(ok);
@@ -116,8 +116,8 @@ internal static partial class Warp
             Avx512F.Multiply(Avx512F.Multiply(Vector512.Create(-3.75), t), t)),
             Avx512F.Multiply(Vector512.Create(-6.0), t)), Vector512.Create(-3.0));
         Vector512<double> result = Avx512F.BlendVariable(Vector512<double>.Zero, outer,
-            Avx512F.Compare(t, Vector512.Create(2.0), FloatComparisonMode.OrderedLessThanNonSignaling));
+            Avx512Compat.Compare(t, Vector512.Create(2.0), FloatComparisonMode.OrderedLessThanNonSignaling));
         return Avx512F.BlendVariable(result, inner,
-            Avx512F.Compare(t, one, FloatComparisonMode.OrderedLessThanOrEqualNonSignaling));
+            Avx512Compat.Compare(t, one, FloatComparisonMode.OrderedLessThanOrEqualNonSignaling));
     }
 }
