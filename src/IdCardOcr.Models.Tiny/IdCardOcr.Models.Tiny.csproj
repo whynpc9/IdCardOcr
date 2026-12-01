@@ -1,11 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- net8.0 (LTS) for wider reach; net10.0 keeps the newer SIMD APIs. Directory.Build.props sets net10.0 alone. -->
-    <TargetFramework></TargetFramework>
-    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <!-- Share one copy of the embedded weights across .NET 8 and later. -->
+    <TargetFramework>net8.0</TargetFramework>
     <RootNamespace>IdCardOcr.Models</RootNamespace>
-    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <Description>Embedded PP-OCRv6 tiny Chinese detection + recognition models for IdCardOcr.</Description>
+    <Description>IdCardOcr 的 PP-OCRv6 tiny 模型包，内置中文文本检测和识别模型。</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\IdCardOcr\IdCardOcr.csproj" />

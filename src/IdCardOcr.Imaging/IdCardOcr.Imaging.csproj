@@ -2,8 +2,7 @@
   <PropertyGroup>
     <RootNamespace>IdCardOcr</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
-    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <Description>Optional JPEG/PNG/... decoding for IdCardOcr via Sdcb.SimdCodecs (pure managed), with EXIF orientation.</Description>
+    <Description>IdCardOcr 的可选图像解码包。通过纯托管的 Sdcb.SimdCodecs 解码 JPEG、PNG 等格式，并处理 EXIF 方向信息。</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\IdCardOcr\IdCardOcr.csproj" />

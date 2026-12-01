@@ -1,40 +1,30 @@
-# Upstream sources
+# 上游来源
 
-IdCardOcr is a minimal extraction of SimdPaddleOCR for ID-card OCR, CPU only.
+IdCardOcr 从 SimdPaddleOCR 提取居民身份证 OCR 所需的组件，仅使用 CPU 推理。
 
-| Part | Upstream | Commit |
+| 组件 | 上游来源 | 提交 |
 |---|---|---|
 | `src/IdCardOcr/Pipeline/` | sdcb/SimdPaddleOCR `src/Sdcb.SimdPaddleOCR` | `cdf9c0dc46348630938f5519e500910f456d6fb9` (3.0.0-preview.1) |
-| `src/IdCardOcr/Engine/` | sdcb/SimdOnnx `src/Sdcb.SimdOnnx` (`Onnx`, `Engine`, `Kernels`, `Imaging`, `Decoding`) | `278f363` (submodule pin of the commit above) |
-| `models/` | SimdPaddleOCR `models/` (tiny/small det+rec+dict, cls) | same |
+| `src/IdCardOcr/Engine/` | sdcb/SimdOnnx `src/Sdcb.SimdOnnx`（`Onnx`、`Engine`、`Kernels`、`Imaging`、`Decoding`） | `278f363`（上述 SimdPaddleOCR 提交使用的子模块版本） |
+| `models/` | SimdPaddleOCR `models/`（tiny 和 small 的检测模型、识别模型和字典，以及文字行方向模型） | 同上方 SimdPaddleOCR 提交 |
 
-Upstream namespaces (`Sdcb.SimdPaddleOCR`, `Sdcb.SimdOnnx`) are kept unchanged and every upstream type is
-`internal`, so fixes can be diffed and ported file by file.
+从上游引入的源码沿用 `Sdcb.SimdPaddleOCR` 和 `Sdcb.SimdOnnx` 命名空间，类型均为 `internal`，便于逐文件对比和移植修复。
 
-## What was removed
+## 移除的组件
 
-- GPU backends (SimdOnnx `Backends/Vulkan`, `Backends/Metal`, shaders) and `GpuOcrSession`.
-  `OcrSessionFactory` is rewritten to always return the CPU session. The GPU hooks in
-  `Engine/Engine/Extensions.cs` and `Engine/Engine/Fusions/{UpHeadOp,SafeDivOp,ChannelShiftOp}.cs` are
-  guarded by `#if SIMDONNX_GPU` (never defined) instead of `#if NET`.
-- netstandard2.0 target and the engine's `Compatibility/` polyfills (net10.0 only).
-- Layout, table, seal, document unwarp / orientation, cubic resize, `Geometry/`, V3 types/options.
-- Bidi (right-to-left) reordering (`PaddleOcrBidi`, `PaddleOcrRecognizerOptions.Bidi`).
-- Model-provider abstraction (`Sdcb.SimdPaddleOCR.ModelProvider`, `PaddleOcrModelBundle` overloads);
-  replaced by `IdCardOcr.IdCardOcrModel`.
-- Medium models, examples, benchmarks, build scripts, upstream tests.
+- GPU 后端（SimdOnnx 的 `Backends/Vulkan`、`Backends/Metal` 和着色器）及 `GpuOcrSession`。`OcrSessionFactory` 固定返回 CPU 会话。`Engine/Engine/Extensions.cs` 和 `Engine/Engine/Fusions/{UpHeadOp,SafeDivOp,ChannelShiftOp}.cs` 中的 GPU 入口使用条件编译符号 `SIMDONNX_GPU`，该符号在本项目中未定义。
+- `netstandard2.0` 目标和引擎原有的 `Compatibility/` 兼容实现。当前核心库分别构建 `net8.0` 和 `net10.0`，两个模型包使用兼容 .NET 8 及以上版本的 `net8.0` 程序集。
+- 版面分析、表格识别、印章识别、文档曲面矫正与方向识别、三次插值缩放、`Geometry/`、V3 类型和选项。
+- 双向文本重排（`PaddleOcrBidi`、`PaddleOcrRecognizerOptions.Bidi`）。
+- 模型提供程序抽象（`Sdcb.SimdPaddleOCR.ModelProvider`、`PaddleOcrModelBundle` 相关重载），由 `IdCardOcr.IdCardOcrModel` 代替。
+- medium 模型、示例、基准测试、构建脚本及上游测试。
 
-## What was kept on purpose
+## 保留的组件
 
-- All CPU ISA tiers: AVX-512, AVX2+FMA, SSE, **ARM64 NEON (AdvSimd)**, `Vector<T>`, scalar.
-  Dispatch is by runtime `IsSupported` checks (`Use*` flags in `Engine/Kernels/Nhwc*.cs`,
-  `Engine/Decoding/Kernels/MatMul*.cs`).
-- The WebAssembly `PackedSimd` tier (3 files): it is referenced inline from shared kernel files;
-  it is dead code on x86/ARM and can be removed with small edits to `Nhwc.cs`, `Nhwc.Det.cs`,
-  `FusedKernels.cs`, `MatMul.cs` and `MatMul.ArgMax.cs`.
-- Upstream environment knobs (`SIMDONNX_THREADS`, `SIMDONNX_NHWC`, ...) are still read by the engine.
+- 所有 CPU 实现，包括 AVX-512、AVX2+FMA、SSE、**ARM64 NEON（AdvSimd）**、`Vector<T>` 和标量实现。运行时通过 `IsSupported` 检查选择实现，相关的 `Use*` 标志位于 `Engine/Kernels/Nhwc*.cs` 和 `Engine/Decoding/Kernels/MatMul*.cs`。
+- WebAssembly 的 `PackedSimd` 实现（3 个文件）仍被共享内核引用，在 x86 和 ARM 上不会执行。若需移除，可调整 `Nhwc.cs`、`Nhwc.Det.cs`、`FusedKernels.cs`、`MatMul.cs` 和 `MatMul.ArgMax.cs` 中的引用。
+- 引擎仍会读取 `SIMDONNX_THREADS`、`SIMDONNX_NHWC` 等上游环境变量。
 
-## Syncing
+## 同步上游
 
-Clone upstream with submodules at the new commit, diff the corresponding folders, and re-apply the
-edits above (the build fails loudly on anything referencing removed parts).
+克隆上游仓库及其子模块并切换到目标提交，对比对应目录，再重新应用上述改动。若新代码仍引用已移除的组件，构建会报错。

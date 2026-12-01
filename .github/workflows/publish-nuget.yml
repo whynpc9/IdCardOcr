@@ -1,0 +1,96 @@
+name: Publish NuGet packages
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  pack:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Read package version from tag
+        id: version
+        shell: bash
+        run: |
+          number='(0|[1-9][0-9]*)'
+          identifier="($number|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)"
+          pattern="^v$number\.$number\.$number(-$identifier(\.$identifier)*)?$"
+          if [[ ! "$GITHUB_REF_NAME" =~ $pattern ]]; then
+            echo '::error::Expected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-PRERELEASE.'
+            exit 1
+          fi
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Pack Release libraries
+        env:
+          PACKAGE_VERSION: ${{ steps.version.outputs.version }}
+        run: >-
+          dotnet pack IdCardOcr.slnx -c Release -o artifacts/nuget
+          -p:Version="$PACKAGE_VERSION" -p:ContinuousIntegrationBuild=true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nuget-packages
+          path: artifacts/nuget/*.nupkg
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    if: github.repository == 'whynpc9/IdCardOcr'
+    needs: [test, pack]
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: nuget-packages
+          path: artifacts/nuget
+      - name: Check release packages
+        id: packages
+        env:
+          PACKAGE_VERSION: ${{ needs.pack.outputs.version }}
+        shell: bash
+        run: |
+          # Publish the core before its dependent packages.
+          echo 'paths<<EOF' >> "$GITHUB_OUTPUT"
+          for package in IdCardOcr IdCardOcr.Models.Tiny IdCardOcr.Models.Small IdCardOcr.Imaging; do
+            path="artifacts/nuget/$package.$PACKAGE_VERSION.nupkg"
+            if [[ ! -f "$path" ]]; then
+              echo "::error::Missing package $path"
+              exit 1
+            fi
+            echo "$path" >> "$GITHUB_OUTPUT"
+          done
+          echo 'EOF' >> "$GITHUB_OUTPUT"
+      - name: Log in to NuGet.org
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push packages to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          PACKAGE_PATHS: ${{ steps.packages.outputs.paths }}
+        shell: bash
+        run: |
+          while IFS= read -r package; do
+            dotnet nuget push "$package" \
+              --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          done <<< "$PACKAGE_PATHS"
