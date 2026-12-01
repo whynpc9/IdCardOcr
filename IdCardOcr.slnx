@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IdCardOcr/IdCardOcr.csproj" />
+    <Project Path="src/IdCardOcr.Imaging/IdCardOcr.Imaging.csproj" />
+    <Project Path="src/IdCardOcr.Models.Tiny/IdCardOcr.Models.Tiny.csproj" />
+    <Project Path="src/IdCardOcr.Models.Small/IdCardOcr.Models.Small.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/IdCardOcr.Cli/IdCardOcr.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IdCardOcr.Tests/IdCardOcr.Tests.csproj" />
+  </Folder>
+</Solution>

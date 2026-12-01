@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>IdCardOcr.Models</RootNamespace>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <Description>Embedded PP-OCRv6 tiny Chinese detection + recognition models for IdCardOcr.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IdCardOcr\IdCardOcr.csproj" />
+    <EmbeddedResource Include="..\..\models\tiny\det.onnx" LogicalName="IdCardOcr.Models.Tiny.det.onnx" Link="Models\det.onnx" />
+    <EmbeddedResource Include="..\..\models\tiny\rec.onnx" LogicalName="IdCardOcr.Models.Tiny.rec.onnx" Link="Models\rec.onnx" />
+    <EmbeddedResource Include="..\..\models\tiny\keys.txt" LogicalName="IdCardOcr.Models.Tiny.keys.txt" Link="Models\keys.txt" />
+  </ItemGroup>
+</Project>

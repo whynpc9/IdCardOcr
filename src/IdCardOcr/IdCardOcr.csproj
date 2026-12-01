@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Optimize>true</Optimize>
+    <IsAotCompatible>true</IsAotCompatible>
+    <RootNamespace>IdCardOcr</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <Description>Pure C# OCR for Chinese resident ID card photos and scans (PP-OCRv6 on a managed SIMD engine). CPU only, no native dependencies.</Description>
+    <!-- engine/pipeline sources are upstream code with partial XML docs -->
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS1574;CS0649;CS0419</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 1 MB text-line orientation (0/180°) classifier, always shipped with the core -->
+    <EmbeddedResource Include="..\..\models\cls\cls.onnx" LogicalName="IdCardOcr.Models.cls.onnx" Link="Models\cls.onnx" />
+    <InternalsVisibleTo Include="IdCardOcr.Tests" />
+  </ItemGroup>
+</Project>

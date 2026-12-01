@@ -1,0 +1,56 @@
+{
+  "synthetic": true,
+  "fictional_personal_data": true,
+  "images": [
+    {
+      "file": "front_scan.png",
+      "description": "Flat straight-on scan on white background",
+      "expected_text": [
+        "姓名 张三丰",
+        "性别 男",
+        "民族 汉",
+        "出生 1990年1月1日",
+        "住址 北京市东城区示例路100号",
+        "公民身份号码 11010119900101123X",
+        "样本 SAMPLE"
+      ]
+    },
+    {
+      "file": "back_scan.png",
+      "description": "Flat scan of back on white background",
+      "expected_text": [
+        "中华人民共和国",
+        "居民身份证",
+        "签发机关 北京市公安局东城分局",
+        "有效期限 2015.01.01-2035.01.01",
+        "样本 SAMPLE"
+      ]
+    },
+    {
+      "file": "front_photo_angled.png",
+      "description": "Phone photo on wooden desk, approximately 15 degree rotation and mild perspective",
+      "expected_text": [
+        "姓名 张三丰",
+        "性别 男",
+        "民族 汉",
+        "出生 1990年1月1日",
+        "住址 北京市东城区示例路100号",
+        "公民身份号码 11010119900101123X",
+        "样本 SAMPLE"
+      ]
+    },
+    {
+      "file": "front_photo_dim.png",
+      "description": "Dim warm indoor light with slight blur",
+      "expected_text": [
+        "姓名 张三丰",
+        "性别 男",
+        "民族 汉",
+        "出生 1990年1月1日",
+        "住址 北京市东城区示例路100号",
+        "公民身份号码 11010119900101123X",
+        "样本 SAMPLE"
+      ]
+    }
+  ]
+}

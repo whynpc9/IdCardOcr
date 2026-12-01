@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>idcard-ocr</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IdCardOcr\IdCardOcr.csproj" />
+    <ProjectReference Include="..\..\src\IdCardOcr.Imaging\IdCardOcr.Imaging.csproj" />
+    <ProjectReference Include="..\..\src\IdCardOcr.Models.Tiny\IdCardOcr.Models.Tiny.csproj" />
+    <ProjectReference Include="..\..\src\IdCardOcr.Models.Small\IdCardOcr.Models.Small.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>IdCardOcr</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <Description>Optional JPEG/PNG/... decoding for IdCardOcr via Sdcb.SimdCodecs (pure managed), with EXIF orientation.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IdCardOcr\IdCardOcr.csproj" />
+    <PackageReference Include="Sdcb.SimdCodecs" Version="2.1.0" />
+  </ItemGroup>
+</Project>
