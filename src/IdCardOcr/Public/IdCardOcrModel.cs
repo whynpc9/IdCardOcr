@@ -23,6 +23,15 @@ public abstract class IdCardOcrModel
 
     public override string ToString() => Name;
 
+    /// <summary>Uses the detection graph from <paramref name="detection"/> and both the
+    /// recognition graph and its matching dictionary from <paramref name="recognition"/>.</summary>
+    public static IdCardOcrModel Combine(IdCardOcrModel detection, IdCardOcrModel recognition)
+    {
+        ArgumentNullException.ThrowIfNull(detection);
+        ArgumentNullException.ThrowIfNull(recognition);
+        return new CombinedModel(detection, recognition);
+    }
+
     /// <summary>Uses ONNX/dictionary files on disk.</summary>
     public static IdCardOcrModel FromFiles(string detectionOnnxPath, string recognitionOnnxPath, string dictionaryPath,
         string? name = null) => new FileModel(detectionOnnxPath, recognitionOnnxPath, dictionaryPath,
@@ -39,5 +48,13 @@ public abstract class IdCardOcrModel
         public override Stream OpenDetection() => File.OpenRead(det);
         public override Stream OpenRecognition() => File.OpenRead(rec);
         public override Stream OpenDictionary() => File.OpenRead(dict);
+    }
+
+    private sealed class CombinedModel(IdCardOcrModel detection, IdCardOcrModel recognition) : IdCardOcrModel
+    {
+        public override string Name => $"{detection.Name} (det) + {recognition.Name} (rec)";
+        public override Stream OpenDetection() => detection.OpenDetection();
+        public override Stream OpenRecognition() => recognition.OpenRecognition();
+        public override Stream OpenDictionary() => recognition.OpenDictionary();
     }
 }

@@ -11,8 +11,8 @@ public sealed class IdCardReaderOptions
     public bool AutoRotate { get; init; } = true;
 
     /// <summary>
-    /// Longest image side the detector works at; larger images are downscaled. ID cards rarely
-    /// need more than the default 960.
+    /// Longest image side used for detection, in pixels (32 to 4096, default 960).
+    /// Larger images are downscaled. Recognition crops use the original image.
     /// </summary>
     public int DetectionMaxSide { get; init; } = 960;
 

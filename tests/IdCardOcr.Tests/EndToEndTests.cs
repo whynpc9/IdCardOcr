@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using IdCardOcr.Models;
 
 namespace IdCardOcr.Tests;
@@ -7,8 +8,15 @@ public sealed class ReaderFixture : IDisposable
 {
     public IdCardReader Tiny { get; } = new(TinyModel.Default);
     public IdCardReader Small { get; } = new(SmallModel.Default);
-    public IdCardReader Get(string model) => model == "tiny" ? Tiny : Small;
-    public void Dispose() { Tiny.Dispose(); Small.Dispose(); }
+    public IdCardReader Hybrid { get; } = new(IdCardOcrModel.Combine(TinyModel.Default, SmallModel.Default));
+    public IdCardReader Get(string model) => model switch
+    {
+        "tiny" => Tiny,
+        "small" => Small,
+        "hybrid" => Hybrid,
+        _ => throw new ArgumentOutOfRangeException(nameof(model))
+    };
+    public void Dispose() { Tiny.Dispose(); Small.Dispose(); Hybrid.Dispose(); }
 }
 
 /// <summary>
@@ -23,6 +31,7 @@ public class EndToEndTests(ReaderFixture fx) : IClassFixture<ReaderFixture>
     {
         { "tiny", "front_scan.png" }, { "tiny", "front_photo_angled.png" }, { "tiny", "front_photo_dim.png" },
         { "small", "front_scan.png" }, { "small", "front_photo_angled.png" }, { "small", "front_photo_dim.png" },
+        { "hybrid", "front_scan.png" }, { "hybrid", "front_photo_angled.png" }, { "hybrid", "front_photo_dim.png" },
     };
 
     [Theory, MemberData(nameof(FrontCases))]
@@ -40,7 +49,25 @@ public class EndToEndTests(ReaderFixture fx) : IClassFixture<ReaderFixture>
         Assert.False(f.IdNumberValid);
     }
 
-    [Theory, InlineData("tiny"), InlineData("small")]
+    [Fact]
+    public void Hybrid_reads_rare_name_with_tiny_detection()
+    {
+        using Stream selected = fx.Hybrid.Model.OpenDetection();
+        using Stream tiny = TinyModel.Default.OpenDetection();
+        Assert.Equal(SHA256.HashData(tiny), SHA256.HashData(selected));
+        IdCardOcrResult result = ReadFile(fx.Hybrid, Data("front_rare_name.png"));
+        Assert.Equal("王赟", result.Front?.Name);
+    }
+
+    [Theory, InlineData(31), InlineData(4097)]
+    public void Detection_limit_is_checked_before_opening_model_files(int side)
+    {
+        var model = IdCardOcrModel.FromFiles("absent-det.onnx", "absent-rec.onnx", "absent-keys.txt");
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new IdCardReader(model, new IdCardReaderOptions { DetectionMaxSide = side }));
+    }
+
+    [Theory, InlineData("tiny"), InlineData("small"), InlineData("hybrid")]
     public void Back_fields(string model)
     {
         IdCardOcrResult r = ReadFile(fx.Get(model), Data("back_scan.png"));
@@ -54,7 +81,7 @@ public class EndToEndTests(ReaderFixture fx) : IClassFixture<ReaderFixture>
     public static TheoryData<string, string, int> RotationCases()
     {
         TheoryData<string, string, int> data = [];
-        foreach (string model in new[] { "tiny", "small" })
+        foreach (string model in new[] { "tiny", "small", "hybrid" })
             foreach (string file in new[] { "front_scan.png", "front_photo_angled.png", "front_photo_dim.png", "back_scan.png" })
                 foreach (int deg in new[] { 90, 180, 270 })
                     data.Add(model, file, deg);

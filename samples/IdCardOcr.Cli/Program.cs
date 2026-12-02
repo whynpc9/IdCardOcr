@@ -3,17 +3,18 @@ using System.Text;
 using IdCardOcr;
 using IdCardOcr.Models;
 
-// usage: idcard-ocr [--small] <image>...
 Console.OutputEncoding = Encoding.UTF8;
 bool small = args.Contains("--small");
+bool hybrid = args.Contains("--hybrid");
 string[] files = [.. args.Where(a => !a.StartsWith("--", StringComparison.Ordinal))];
-if (files.Length == 0)
+if (files.Length == 0 || (small && hybrid))
 {
-    Console.Error.WriteLine("usage: idcard-ocr [--small] <image>...");
+    Console.Error.WriteLine("usage: idcard-ocr [--small | --hybrid] <image>...");
     return 2;
 }
 
-IdCardOcrModel model = small ? SmallModel.Default : TinyModel.Default;
+IdCardOcrModel model = hybrid ? IdCardOcrModel.Combine(TinyModel.Default, SmallModel.Default)
+    : small ? SmallModel.Default : TinyModel.Default;
 var load = Stopwatch.StartNew();
 using var reader = new IdCardReader(model);
 Console.WriteLine($"model: {model.Name}, loaded in {load.ElapsedMilliseconds} ms");

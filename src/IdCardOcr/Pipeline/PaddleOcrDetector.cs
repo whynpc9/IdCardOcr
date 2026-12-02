@@ -45,8 +45,8 @@ internal sealed class PaddleOcrDetector : IDisposable
             _intraOpThreads = MathCompat.Clamp(intraOpThreads, 1, 16);
             // One shape-agnostic compiled model; pooled sessions are reshaped per image.
             _compiled = new CompiledModel(_model, _intraOpThreads, releaseInput: true);
-            if (_options.LimitSideLength is < 32 or > 4096) throw new ArgumentOutOfRangeException(nameof(options));
-            if (_options.MinSideLength is < 0 or > 4096) throw new ArgumentOutOfRangeException(nameof(options));
+            if (_options.LimitSideLength is < 32 or > PaddleOcrDetectorOptions.MaxSideLength) throw new ArgumentOutOfRangeException(nameof(options));
+            if (_options.MinSideLength is < 0 or > PaddleOcrDetectorOptions.MaxSideLength) throw new ArgumentOutOfRangeException(nameof(options));
             _postprocessPixels = checked(_options.LimitSideLength * _options.LimitSideLength);
             if (_options.MaxCandidates is <= 0 or > 10_000) throw new ArgumentOutOfRangeException(nameof(options));
             if (_options.BitmapThreshold is < 0 or > 1 || _options.BoxThreshold is < 0 or > 1 ||
