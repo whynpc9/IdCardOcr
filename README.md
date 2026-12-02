@@ -47,10 +47,19 @@ foreach (TextLine line in r.Lines)
 
 通过 `IdCardReaderOptions` 可以关闭自动旋转（`AutoRotate`），调整检测输入长边上限（`DetectionMaxSide`，默认 960 像素），限制文字行识别的并行度（`MaxParallelLines`），或跳过字段解析（`ParseFields`）。
 
-运行命令行示例时传入一个或多个图片路径。默认使用 tiny 模型，加入 `--small` 可切换至 small 模型。
+需要 Small 字表识别姓名、又希望降低检测耗时时，可以组合 Tiny 检测和 Small 识别。使用内置模型时需同时引用 Tiny 和 Small 两个包，部署时会包含两个完整模型程序集。自行提供文件时，可用 `IdCardOcrModel.FromFiles` 加载 Tiny 的 `det.onnx`、Small 的 `rec.onnx` 和 Small 的 `keys.txt`。
+
+```csharp
+var model = IdCardOcrModel.Combine(detection: TinyModel.Default, recognition: SmallModel.Default);
+using var reader = new IdCardReader(model);
+```
+
+选型时可用带标注的图片分别比较字段。一次合成测试使用 5 张底图，每张测试原图和 6 种失焦、反光或缩小文字的变体。长边 960 时，混合配置有 28/35 张字段全对，全 Small 为 30/35。暗光图叠加强反光后，混合配置漏读出生日期，全 Small 读对。两种配置在 5 张未加变换的底图上都读对了全部字段。 [配置实验与逐图结果](reports/model-config-evidence-2026-12-02.zip)
+
+命令行示例默认使用 Tiny。`--hybrid` 选择上述组合，`--small` 选择全套 Small。每次可以传入多张图。
 
 ```sh
-dotnet run -c Release --project samples/IdCardOcr.Cli -- card.jpg
+dotnet run -c Release --project samples/IdCardOcr.Cli -- --hybrid card.jpg
 ```
 
 ### 字段解析与方向校正

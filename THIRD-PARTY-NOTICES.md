@@ -27,4 +27,4 @@ PaddleOCR 和 PP-OCR 是各自权利人的商标。本项目未获得权利人�
 
 ## 测试图片
 
-`tests/data/generated/*.png` 是使用图像生成模型为本项目制作的合成图片。图片中的个人信息均为虚构，每张图都带有「样本 SAMPLE」水印。
+`tests/data/generated/` 中的证件图均使用虚构信息。扫描、倾斜和暗光样本由图像生成模型制作，带有「样本 SAMPLE」水印；生僻姓名样本 `front_rare_name.png` 由文字排版渲染，标有「合成测试样本」。

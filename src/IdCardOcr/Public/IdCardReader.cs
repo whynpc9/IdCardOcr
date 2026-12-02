@@ -22,8 +22,9 @@ public sealed class IdCardReader : IDisposable
     {
         Model = model ?? throw new ArgumentNullException(nameof(model));
         _options = options ?? new IdCardReaderOptions();
-        if (_options.DetectionMaxSide is < 32 or > 8192)
-            throw new ArgumentOutOfRangeException(nameof(options), "DetectionMaxSide must be in [32, 8192].");
+        if (_options.DetectionMaxSide is < 32 or > PaddleOcrDetectorOptions.MaxSideLength)
+            throw new ArgumentOutOfRangeException(nameof(options),
+                $"DetectionMaxSide must be in [32, {PaddleOcrDetectorOptions.MaxSideLength}].");
 
         using Stream det = model.OpenDetection();
         using Stream rec = model.OpenRecognition();

@@ -46,7 +46,20 @@ foreach (TextLine line in r.Lines)                         // raw lines, reading
 `IdCardReaderOptions` lets you turn off rotation handling (`AutoRotate`), change the detector
 resolution (`DetectionMaxSide`, default 960), limit parallelism (`MaxParallelLines`) or skip field parsing.
 
-CLI sample: `dotnet run -c Release --project samples/IdCardOcr.Cli -- [--small] image...`
+To use Small's recognition dictionary for names while reducing detection time, combine Tiny detection with Small recognition. Using the embedded models requires references to both model packages and ships both complete assemblies. For a file-based deployment, pass Tiny's `det.onnx`, Small's `rec.onnx` and Small's `keys.txt` to `IdCardOcrModel.FromFiles`.
+
+```csharp
+var model = IdCardOcrModel.Combine(detection: TinyModel.Default, recognition: SmallModel.Default);
+using var reader = new IdCardReader(model);
+```
+
+Compare configurations on labeled images from your use case. One synthetic test used five base images, each evaluated as supplied and with six blur, glare or reduced-text-size variants. With a 960 px detection limit, all fields matched on 28/35 images with the hybrid and 30/35 with full Small. On the dim photo with strong added glare, the hybrid missed the birth date and full Small read it correctly. Both read all fields on the five unmodified base images. [Configuration experiment and per-image results](reports/model-config-evidence-2026-12-02.zip)
+
+The CLI defaults to Tiny. Use `--hybrid` for the combination above or `--small` for full Small.
+
+```sh
+dotnet run -c Release --project samples/IdCardOcr.Cli -- --hybrid card.jpg
+```
 
 ### Field parsing
 

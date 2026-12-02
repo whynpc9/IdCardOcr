@@ -7,6 +7,7 @@ namespace Sdcb.SimdPaddleOCR;
 /// <summary>Options for the DB text detector.</summary>
 internal sealed class PaddleOcrDetectorOptions
 {
+    internal const int MaxSideLength = 4096;
     // Ignored: the detector keeps one shape-agnostic CompiledModel and pools
     // dynamically reshaped sessions, so there are no per-shape buckets to cap.
     public int MaxSessionCacheEntries { get; init; } = 10;

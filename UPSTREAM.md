@@ -10,6 +10,19 @@ IdCardOcr 从 SimdPaddleOCR 提取居民身份证 OCR 所需的组件，仅使�
 
 从上游引入的源码沿用 `Sdcb.SimdPaddleOCR` 和 `Sdcb.SimdOnnx` 命名空间，类型均为 `internal`，便于逐文件对比和移植修复。
 
+## 模型组合与派生权重
+
+SDK 的 `IdCardOcrModel.Combine` 可以组合两个模型来源。CLI 的 `--hybrid` 使用上表中的 Tiny 检测模型、Small 识别模型和 Small 字典，直接读取两个模型包内的原始资源。检测长边等配置在推理时生效。
+
+2026-12-02 的存储实验以本仓库提交 `6ec4e9a` 的 `models/small/rec.onnx` 为输入。下表的 SHA-256 对应推理引擎实际读取的 FP32 ONNX 字节流。
+
+| 来源与状态 | 识别权重处理 | SHA-256 |
+|---|---|---|
+| 仓库模型、已发布的 Small 0.1.0 | 上游 FP32 权重 | `5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634` |
+| Mac 与 Legion 独立 worktree 的未发布候选 | 将末层 `linear_8.w_0`（120 × 18,710）舍入到 FP16 精度，再以 FP32 执行 | `4bc69c0a39cce60867538f365af643ec7ddaba0af5207cfe92416ce5ac2ef038` |
+
+Mac 验证了两种分发方式：将舍入值写回标准 FP32 ONNX，或在包内存成两字节 FP16 并在加载时展开。Legion 验证了后者。两种方式展开得到相同的候选识别流。无损压缩和全识别器舍入的实验记录见[双平台模型包实验汇总](reports/model-storage-2026-12-02.md)。
+
 ## 移除的组件
 
 - GPU 后端（SimdOnnx 的 `Backends/Vulkan`、`Backends/Metal` 和着色器）及 `GpuOcrSession`。`OcrSessionFactory` 固定返回 CPU 会话。`Engine/Engine/Extensions.cs` 和 `Engine/Engine/Fusions/{UpHeadOp,SafeDivOp,ChannelShiftOp}.cs` 中的 GPU 入口使用条件编译符号 `SIMDONNX_GPU`，该符号在本项目中未定义。
